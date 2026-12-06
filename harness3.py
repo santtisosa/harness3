@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""harness-auto-learn: la idea de Harness² (google-research/harness2, Apache 2.0) para Claude Code.
+"""harness3: la idea de Harness² (google-research/harness2, Apache 2.0) para Claude Code.
 
 Para una tarea:
   referencia (R0) -> editor de método (E1) y de dominio (E2) -> pruebas (P1, P2)
@@ -34,7 +34,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 # Fuera de ~/.claude a propósito: Claude Code sube por las carpetas padre buscando CLAUDE.md,
 # y un worktree dentro de ~/.claude carga tu CLAUDE.md y tus rules globales (verificado en el transcript).
-HOME = Path.home() / ".harness-auto-learn"
+HOME = Path.home() / ".harness3"
 RUNS = HOME / "runs"
 LIB = HOME / "lib"
 
@@ -84,7 +84,7 @@ ISOLATION_SETTINGS = {
         str(Path.home() / "CLAUDE.md"),
     ]
 }
-GIT_ID = ["-c", "user.name=harness-auto-learn", "-c", "user.email=harness-auto-learn@local"]
+GIT_ID = ["-c", "user.name=harness3", "-c", "user.email=harness3@local"]
 
 from nucleo import (  # noqa: E402  (núcleo puro, separado para que este archivo no pase de 800 líneas)
     Candidate, RunOutcome, anonymize, check_gate, parse_stream,
@@ -112,7 +112,7 @@ def repo_key(root: Path) -> str:
 
 def add_worktree(root: Path, run_id: str, stage: str, base: str) -> Path:
     dest = RUNS / run_id / stage
-    sh(["git", "worktree", "add", "-q", "-b", f"autolearn/{run_id}/{stage}", str(dest), base], root)
+    sh(["git", "worktree", "add", "-q", "-b", f"harness3/{run_id}/{stage}", str(dest), base], root)
     # Sin copiar .env*: los scripts de skills corren sin supervisión y no tienen que ver tus secretos.
     nm = root / "node_modules"
     if nm.is_dir() and not (dest / "node_modules").exists():
@@ -157,14 +157,14 @@ def install_tree(worktree: Path, tree: dict[str, str], base: dict[str, str]) -> 
         if dest.suffix in (".sh", ".py"):
             dest.chmod(0o755)
     sh(["git", "add", "-A", ".claude"], worktree, check=False)
-    sh(["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", "harness-auto-learn: harness"], worktree)
+    sh(["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", "harness3: harness"], worktree)
     return tree.get("prompt.md", "")
 
 
 def commit_work(worktree: Path, stage: str) -> tuple[str, str]:
     """Commitea lo que hizo el agente. Devuelve (sha, diff del código)."""
     sh(["git", "add", "-A", "--", ".", ":(exclude)node_modules", ":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/.DS_Store"], worktree)
-    sh(["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", f"harness-auto-learn: cambios ({stage})"], worktree)
+    sh(["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", f"harness3: cambios ({stage})"], worktree)
     sha = sh(["git", "rev-parse", "HEAD"], worktree).strip()
     return sha, sh(["git", "show", "--format=", "HEAD"], worktree)
 
@@ -482,7 +482,7 @@ class Run:
     def go(self) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.save()
-        self.log(f"harness-auto-learn {self.id} · base {self.base[:8]} · tope US$ {self.budget:.2f}")
+        self.log(f"harness3 {self.id} · base {self.base[:8]} · tope US$ {self.budget:.2f}")
 
         start = self.start = harness_at(self.root, self.base)
         self.execute("R0", start, self.left() * 0.25)
@@ -526,7 +526,7 @@ class Run:
 def report(run_dir: Path) -> str:
     data = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
     chosen = data.get("chosen")
-    lines = [f"# harness-auto-learn {data['id']}", "", f"**Tarea:** {data['task']}", "",
+    lines = [f"# harness3 {data['id']}", "", f"**Tarea:** {data['task']}", "",
              f"**Gastado:** US$ {data['spent_usd']:.2f} de {data['budget_usd']:.2f}", "",
              "| Etapa | Estado | US$ | Checks |", "|---|---|---|---|"]
     for label, st in data["stages"].items():
@@ -544,7 +544,7 @@ def report(run_dir: Path) -> str:
     lines += ["", f"**Elegido:** {chosen or 'ninguno'} — {data.get('why', '(en curso)')}"]
     if chosen:
         st = data["stages"][chosen]
-        lines += [f"**Rama:** `autolearn/{data['id']}/{chosen}` · commit de código `{st['sha'][:10]}` "
+        lines += [f"**Rama:** `harness3/{data['id']}/{chosen}` · commit de código `{st['sha'][:10]}` "
                   f"(para traerlo sin commitear: `git cherry-pick -n {st['sha'][:10]}`)"]
         src = {"P1": "E1", "P2": "E2", "F": "C"}.get(chosen)
         if src and data["stages"].get(src, {}).get("tree_diff"):
@@ -616,7 +616,7 @@ def cmd_lesson(run_id: str) -> None:
     for exp in sorted((lib / "entradas").glob("*/EXPERIENCE.md")):
         situ = next((l for l in exp.read_text(encoding="utf-8").splitlines() if l.startswith("- **Situación:**")), "")
         rows.append(f"| entradas/{exp.parent.name} | {situ.removeprefix('- **Situación:** ')} |")
-    (lib / "INDEX.md").write_text("# Librería de harness-auto-learn\n\n| Entrada | Situación |\n|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    (lib / "INDEX.md").write_text("# Librería de harness3\n\n| Entrada | Situación |\n|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"Lección guardada en {entry}")
 
 
@@ -625,7 +625,7 @@ def cmd_limpiar(run_id: str) -> None:
     root = Path(data["repo"])
     for wt in sorted(p for p in run_dir.iterdir() if p.is_dir() and (p / ".git").exists()):
         sh(["git", "worktree", "remove", "--force", str(wt)], root, check=False)
-    branches = sh(["git", "branch", "--list", f"autolearn/{run_id}/*", "--format=%(refname:short)"], root).split()
+    branches = sh(["git", "branch", "--list", f"harness3/{run_id}/*", "--format=%(refname:short)"], root).split()
     for br in branches:
         sh(["git", "branch", "-D", br], root, check=False)
     sh(["git", "worktree", "prune"], root, check=False)
@@ -633,7 +633,7 @@ def cmd_limpiar(run_id: str) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="harness-auto-learn")
+    ap = argparse.ArgumentParser(prog="harness3")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--task-file", required=True)

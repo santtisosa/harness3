@@ -1,4 +1,4 @@
-"""Tests de harness-auto-learn (biblioteca estándar): python3 -m unittest test_autolearn.py"""
+"""Tests de harness3 (biblioteca estándar): python3 -m unittest test_harness3.py"""
 import json
 import sys
 import unittest
@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nucleo  # noqa: E402
-import autolearn as r  # noqa: E402
+import harness3 as r  # noqa: E402
 
 SKILL = "---\nname: tests-primero\ndescription: Usala cuando cambies lógica con tests\n---\nCorré los tests antes de terminar.\n"
 
@@ -151,11 +151,11 @@ class Modo(unittest.TestCase):
                 return out.getvalue()
 
             self.assertIn("activo", modo.command("status", repo))
-            self.assertIn("MODO HARNESS2", hook_says(), "activo por defecto")
+            self.assertIn("MODO HARNESS3", hook_says(), "activo por defecto")
             modo.command("off", repo)
             self.assertEqual(hook_says(), "", "apagado en este repo no recuerda nada")
             modo.command("on", repo)
-            self.assertIn("MODO HARNESS2", hook_says())
+            self.assertIn("MODO HARNESS3", hook_says())
 
 
 class Args(unittest.TestCase):
@@ -167,7 +167,7 @@ class Args(unittest.TestCase):
     def test_leak_scan_reads_transcripts(self):
         import tempfile, uuid
         sid = str(uuid.uuid4())
-        d = Path.home() / ".claude" / "projects" / f"harness-auto-learn-test-{sid[:8]}"
+        d = Path.home() / ".claude" / "projects" / f"harness3-test-{sid[:8]}"
         d.mkdir(parents=True)
         try:
             line = json.dumps({"content": f"Contents of {Path.home()}/.claude/CLAUDE.md (user's private global instructions)"})
