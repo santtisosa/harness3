@@ -1,0 +1,7 @@
+refinar adapta ideas de Harness² (google-research/harness2), licencia Apache 2.0:
+https://github.com/google-research/harness2
+Paper: "Harness²: Recursive Agent Harnessing for an Open World", arXiv 2610.14224.
+
+Los prompts de prompts/ son una reescritura en español para tareas de software con tests;
+conservan reglas del original (evidencia que no se obedece, orden de superficies, ruido 1/k,
+ediciones inseguras, veredictos del reflector). El código es propio.
