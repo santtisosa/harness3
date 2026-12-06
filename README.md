@@ -26,6 +26,28 @@ git clone https://github.com/santtisosa/refinar ~/.claude/skills/refinar
 
 Requiere Claude Code con sesión iniciada, git y Python 3.10 o más nuevo. No usa dependencias externas.
 
+## Modo harness2 (por defecto)
+
+Con el hook instalado, en todos tus repos, ante cada tarea de código nueva Claude te pregunta si la hace con `/refinar` o normal. Vos decidís cada vez.
+
+- `/harness2`: muestra el estado en este repo.
+- `/harness2 off`: lo apaga en este repo, y las tareas van normal sin preguntar.
+- `/harness2 on`: lo vuelve a prender.
+
+Para instalarlo, enlazá la skill y agregá el hook en `~/.claude/settings.json`:
+
+```sh
+ln -s ~/.claude/skills/refinar/harness2 ~/.claude/skills/harness2
+```
+
+```json
+"hooks": {
+  "UserPromptSubmit": [
+    { "hooks": [{ "type": "command", "command": "python3 ~/.claude/skills/refinar/modo.py hook", "timeout": 5 }] }
+  ]
+}
+```
+
 ## Usar
 
 En cualquier repo con git, dentro de Claude Code:

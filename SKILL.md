@@ -5,6 +5,8 @@ description: Hace una tarea de código mejorando el harness de Claude Code en el
 
 # /refinar
 
+Se llega acá por `/refinar <tarea>` o porque, con el modo harness2 activo, el usuario eligió "con harness2" para una tarea.
+
 Orquesta `refinar.py` (en esta carpeta). El script hace todo el trabajo pesado: vos confirmás, lanzás y presentás.
 
 ## 1. Antes de lanzar (preguntá todo junto, una vez)

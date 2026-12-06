@@ -2,6 +2,7 @@
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -132,6 +133,29 @@ class Isolation(unittest.TestCase):
         out = r.parse_stream([json.dumps({"type": "result", "subtype": "success", "total_cost_usd": 0,
             "permission_denials": [{"tool_name": "Bash", "tool_input": {"command": "python3 x.py"}}]})])
         self.assertEqual(out.denials, ["Bash(python3 x.py)"])
+
+
+class Modo(unittest.TestCase):
+    def test_default_on_off_per_repo_and_hook(self):
+        import io, subprocess, tempfile, contextlib
+        import modo
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as state:
+            repo = Path(d)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            modo.MODE_DIR = Path(state) / "off"
+
+            def hook_says() -> str:
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), unittest.mock.patch("sys.stdin", io.StringIO(json.dumps({"prompt": "arreglá x", "cwd": str(repo)}))):
+                    modo.hook()
+                return out.getvalue()
+
+            self.assertIn("activo", modo.command("status", repo))
+            self.assertIn("MODO HARNESS2", hook_says(), "activo por defecto")
+            modo.command("off", repo)
+            self.assertEqual(hook_says(), "", "apagado en este repo no recuerda nada")
+            modo.command("on", repo)
+            self.assertIn("MODO HARNESS2", hook_says())
 
 
 class Args(unittest.TestCase):
