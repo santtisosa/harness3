@@ -1,4 +1,4 @@
-"""Tests de refinar (biblioteca estándar): python3 -m unittest test_refinar.py"""
+"""Tests de harness-auto-learn (biblioteca estándar): python3 -m unittest test_autolearn.py"""
 import json
 import sys
 import unittest
@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nucleo  # noqa: E402
-import refinar as r  # noqa: E402
+import autolearn as r  # noqa: E402
 
 SKILL = "---\nname: tests-primero\ndescription: Usala cuando cambies lógica con tests\n---\nCorré los tests antes de terminar.\n"
 
@@ -167,7 +167,7 @@ class Args(unittest.TestCase):
     def test_leak_scan_reads_transcripts(self):
         import tempfile, uuid
         sid = str(uuid.uuid4())
-        d = Path.home() / ".claude" / "projects" / f"refinar-test-{sid[:8]}"
+        d = Path.home() / ".claude" / "projects" / f"harness-auto-learn-test-{sid[:8]}"
         d.mkdir(parents=True)
         try:
             line = json.dumps({"content": f"Contents of {Path.home()}/.claude/CLAUDE.md (user's private global instructions)"})

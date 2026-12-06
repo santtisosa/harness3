@@ -1,6 +1,6 @@
-"""Núcleo puro de refinar: árbol de harness, lectura del stream de `claude -p` y selección.
+"""Núcleo puro de harness-auto-learn: árbol de harness, lectura del stream de `claude -p` y selección.
 
-Sin efectos: lo prueba test_refinar.py sin lanzar nada.
+Sin efectos: lo prueba test_autolearn.py sin lanzar nada.
 """
 from __future__ import annotations
 
